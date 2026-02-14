@@ -4,11 +4,12 @@ on:
   push:
     branches: [ "main" ]
     paths:
-      - 'src/**'       # Goコードの変更
-      - 'docs/**'      # ドキュメントの変更
-      - 'agent/**'     # エージェント自体の変更
-      - 'weather.go'   # ルートのファイル
+      - 'src/**'       # Go source changes / Goコードの変更
+      - 'docs/**'      # Documentation changes / ドキュメントの変更
+      - 'agent/**'     # Agent changes / エージェント自体の変更
+      - 'weather.go'   # Root library file / ルートのライブラリファイル
       - 'README.md'
+      - 'README.ja.md'
 
 env:
   REGISTRY: ghcr.io
@@ -40,7 +41,7 @@ jobs:
         run: npm ci
 
       - name: Ingest Knowledge (Learn Code & Docs)
-        # 親ディレクトリのGoコードなどを読み込んで agent/data を生成
+        # Read Go code & docs from parent directory to generate agent/data
         run: npm run ingest
 
       - name: Log in to the Container registry

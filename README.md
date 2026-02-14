@@ -1,18 +1,21 @@
 # WeatherLib (Go)
 
-シンプルな天気予報取得ライブラリです。
-バックエンドとして [OpenWeatherMap](https://openweathermap.org/) を使用しています。
+> **English** | **[日本語](./README.ja.md)**
 
-## 特徴
-- 非常に軽量
-- 3つのリージョンに対応
+A simple, lightweight weather forecast library for Go.
+Uses [OpenWeatherMap](https://openweathermap.org/) as the backend provider.
 
-## 重要な変更点 (v2.0)
-以前のバージョンでは環境変数からAPIキーを読み込んでいましたが、v2.0からは `NewClient` 関数で直接渡す仕様に変更されました。
+## Features
+- Extremely lightweight
+- Supports 3 regions
 
-## 使い方
+## Breaking Changes (v2.0)
+In earlier versions, the API key was read from an environment variable.
+Starting with v2.0, you must pass it directly via the `NewClient` function.
 
-1. OpenWeatherMapで無料のAPIキーを取得してください。
+## Usage
+
+1. Obtain a free API key from OpenWeatherMap.
 
 ```go
 package main
@@ -23,45 +26,45 @@ import (
 )
 
 func main() {
-    // APIキーとリージョンを指定
+    // Specify the API key and region
     client := weatherlib.NewClient("your-api-key", "JP")
 
-    // 天気を取得 (都市名は英語のみ！)
+    // Fetch weather (city name must be in English!)
     weather, err := client.GetCurrentWeather("Tokyo")
     if err != nil {
         panic(err)
     }
 
-    fmt.Printf("%s の天気: %.1f℃ (%s)\n", weather.City, weather.Temperature, weather.Condition)
+    fmt.Printf("Weather in %s: %.1f°C (%s)\n", weather.City, weather.Temperature, weather.Condition)
 }
 ```
 
 ---
 
-## 🤖 AIエージェント (MCP) の使い方
+## 🤖 AI Agent (MCP) Usage
 
-このライブラリには、実装方法やトラブルシュートをサポートする専属AIエージェントが付属しています。
-CursorやClaude DesktopなどのMCP対応エディタから利用できます。
+This library ships with a dedicated AI agent that assists with implementation guidance and troubleshooting.
+You can use it from any MCP-compatible editor such as Cursor or Claude Desktop.
 
-### 前提条件
+### Prerequisites
 
-このエージェントはローカルLLM (Ollama) を使用します。
+The agent runs against a local LLM via Ollama.
 
-1. [Ollama](https://ollama.com/) をインストールしてください。
-2. 推奨モデル `gemma3` をプルしてください。
+1. Install [Ollama](https://ollama.com/).
+2. Pull the recommended model `gemma3`:
    ```bash
    ollama pull gemma3
    ```
-3. Ollamaサーバーを起動しておいてください。
+3. Start the Ollama server:
    ```bash
    ollama serve
    ```
 
-### Cursorでの設定
+### Cursor Setup
 
-設定画面 (`Cmd + ,`) > `Features` > `MCP` > `Add New MCP Server` から、または `.cursor/mcp.json` に以下を追加してください。
+Navigate to Settings (`Cmd + ,`) > `Features` > `MCP` > `Add New MCP Server`, or add the following to `.cursor/mcp.json`:
 
-> **Note**: `ghcr.io/tsuyoyo/my-docker-mcp-sample-agent:latest` の部分は、実際のイメージ名に置き換えてください。
+> **Note**: Replace `ghcr.io/tsuyoyo/my-docker-mcp-sample-agent:latest` with the actual image name.
 
 ```json
 {
@@ -81,10 +84,34 @@ CursorやClaude DesktopなどのMCP対応エディタから利用できます。
 }
 ```
 
-### 何ができるの？
+### Internationalization (i18n)
 
-エディタのチャットで `@weather-agent` と呼びかけて質問できます。
+The AI agent supports Japanese (`ja`) and English (`en`).
+The default language is Japanese. To switch to English, set the `AGENT_LANG` environment variable when running the Docker container:
 
-*   「東京の天気を取得するコードを書いて」
-*   「APIキーの設定方法は？」
-*   「エラーが出たんだけど、原因を教えて」
+```json
+{
+  "mcpServers": {
+    "weather-agent": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--add-host=host.docker.internal:host-gateway",
+        "-e", "OLLAMA_BASE_URL=http://host.docker.internal:11434",
+        "-e", "AGENT_LANG=en",
+        "ghcr.io/tsuyoyo/my-docker-mcp-sample-agent:latest"
+      ]
+    }
+  }
+}
+```
+
+### What Can It Do?
+
+Mention `@weather-agent` in your editor's chat and ask questions like:
+
+*   "Write code to get the weather in Tokyo"
+*   "How do I configure the API key?"
+*   "I'm getting an error — what's the cause?"
